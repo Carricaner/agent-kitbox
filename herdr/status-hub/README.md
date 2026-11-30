@@ -1,6 +1,6 @@
 # Status Hub for Herdr
 
-A small Herdr panel with three pages. Use the arrows to switch pages. It remembers your choice.
+A small Herdr panel with three pages. Use the arrows to switch pages. It remembers your choice, and skips pages with no data.
 
 - **Claude Code**
   - Session: model, effort, output style, fast mode.
@@ -98,12 +98,12 @@ cat "${HERDR_APP_HOME:-$HOME/.config/herdr-app}/mods/status-hub/VERSION"
 
 **Docker**
 
-- Runs `docker ps -a` every five seconds while the Docker page is selected, even when the panel is hidden.
+- Runs `docker ps -a` every five seconds while the Docker page is selected and the panel is showing.
 - Reads only container names, status and Compose project labels.
 - Never starts, stops or changes containers.
 - Containers without a Compose label go under Standalone.
 - A green dot means running and not reported unhealthy. It does not mean a health check passed.
-- Docker errors show as unavailable.
+- Docker errors show Docker's own message.
 - Remote Docker hosts are not supported.
 
 ## Checks

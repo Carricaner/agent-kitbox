@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Arrows skip the Codex and Docker pages when they have no data.
+- Pages with no data say why, for example "No Codex usage found" or Docker's own error.
+- Stops refreshing while the panel or window is hidden, and refreshes at once when shown again.
+
 ## 0.4.2 — 2026-11-29
 
 - Fix the usage bar animation leaving faint gray edges on segments after the light passed (seen at window zoom other than 100%).

@@ -20,6 +20,8 @@ A small Herdr panel with pages for Claude Code usage, Codex usage and Docker con
 
 - The button toggles the panel and opens the right sidebar when needed.
 - Arrows cycle Claude Code → Codex → Docker and remember the page.
+- Arrows skip Codex or Docker when they have no data, and keep going the same way. Claude Code is never skipped. A page restored on start is never skipped.
+- A page with no data says why, for example "No Codex usage found", or Docker's own error line.
 - Claude and Codex data older than five minutes is marked stale.
 - Animations, on the same page and session only:
   - A bar's lit segment count changes: white frames light in turn, three at a time. When a new one lights, the oldest of the three goes dark.
@@ -28,7 +30,8 @@ A small Herdr panel with pages for Claude Code usage, Codex usage and Docker con
   - Built with native opacity transitions. Percentage position transitions do not animate.
   - To hide a lit bar frame, fade its wrapper (opacities multiply). Never paint a background-colored copy over it: at fractional zoom the antialiased edges show through.
   - First loads, missing values and page or session switches never animate.
-- Docker refreshes every five seconds while its page is selected, even when the panel is hidden.
+- Docker refreshes every five seconds while its page is selected.
+- Nothing refreshes while the panel, the right sidebar or the window is hidden. It refreshes at once when shown again.
 - A down daemon or an empty list shows a message.
 - It does not show agent statuses or bind keys.
 
@@ -66,5 +69,5 @@ A small Herdr panel with pages for Claude Code usage, Codex usage and Docker con
 - `herdr-app check mods/status-hub` passes.
 - The existing Claude status line still prints the same output, and only the listed fields are saved.
 - Arrows switch pages and restore the last one. The button toggles the panel.
-- Codex usage shows in blue. Missing data shows as unavailable.
+- Codex usage shows in blue. Missing data says why.
 - Docker containers are grouped by Compose label. Standalone, empty, unavailable, running, unhealthy and stopped all read clearly.

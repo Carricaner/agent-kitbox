@@ -1,6 +1,6 @@
 import { View, div } from "gpui-kit";
 import { h_flex, v_flex } from "gpui-base";
-import { agents, appHome, readTextFile, theme, props, layout, run, exec } from "herdr";
+import { agents, appHome, readTextFile, theme, props, layout, run, exec, window as appWindow } from "herdr";
 
 const pages = ["Claude Code", "Codex", "Docker"];
 
@@ -11,6 +11,13 @@ function find(node, id) {
     if (found) return found;
   }
   return null;
+}
+
+// Nothing to refresh while nobody can see the panel. Only a node found hidden counts,
+// so a layout without these ids keeps refreshing.
+function unseen() {
+  const root = layout();
+  return appWindow()?.visible === false || Boolean(find(root, "panel")?.hidden || find(root, "panel-claude-usage")?.hidden);
 }
 
 function countdown(at) {
@@ -63,7 +70,24 @@ export default class ClaudeUsage extends View {
     this.refresh(cx);
     // Claude reads two small files, so it can follow focus every second; the others stay at 5s.
     this.ticks = 0;
-    cx.timer.every(1000, cx => { if (this.page === "Claude Code" || ++this.ticks % 5 === 0) this.refresh(cx); });
+    cx.timer.every(1000, cx => {
+      if (unseen()) { this.away = true; return; }
+      // Refresh at once when the panel comes back.
+      if (this.away || this.page === "Claude Code" || ++this.ticks % 5 === 0) { this.away = false; this.refresh(cx); }
+    });
+  }
+
+  // Step to the next page. If it turns out to have no data, refresh() keeps stepping the same way.
+  // Claude Code is never skipped, so this always stops.
+  go(direction, cx) {
+    const index = pages.indexOf(this.page);
+    this.page = pages[(index + direction + pages.length) % pages.length];
+    this.hop = this.page === pages[0] ? 0 : direction;
+    this.data = null;
+    this.error = "";
+    localStorage.setItem("page", this.page);
+    this.refresh(cx);
+    cx.notify();
   }
 
   refresh(cx) {
@@ -74,16 +98,17 @@ export default class ClaudeUsage extends View {
       try {
         if (page === "Docker") {
           const result = await exec("docker", ["ps", "-a", "--format", "{{json .Names}}\t{{json .State}}\t{{json .Status}}\t{{json (.Label \"com.docker.compose.project\")}}"], { timeout: 5000 });
-          if (result.code !== 0) throw new Error("Docker unavailable");
+          if (result.code !== 0) throw new Error(result.stderr?.trim().split("\n")[0] || "Docker unavailable");
           this.containers = result.stdout.trim() ? result.stdout.trim().split("\n").map(line => {
             const [name, state, status, project] = line.split("\t").map(value => JSON.parse(value));
             return { name, state, status, project };
           }) : [];
-          this.dockerError = false;
+          this.error = "";
         } else if (page === "Codex") {
           const result = await exec("python3", [`${appHome()}/mods/status-hub/codex-usage.py`], { timeout: 5000 });
-          if (result.code !== 0) throw new Error("Codex unavailable");
+          if (result.code !== 0) throw new Error();
           this.data = JSON.parse(result.stdout);
+          this.error = this.data ? "" : "No Codex usage found in ~/.codex";
         } else {
           const read = async name => {
             const text = await readTextFile(`${appHome()}/data/${name}`);
@@ -99,13 +124,20 @@ export default class ClaudeUsage extends View {
           // Rate limits are account-wide, so take them from the newest update of any session.
           this.data = current && latest ? { ...current, updated: latest.updated, five_hour: latest.five_hour,
             five_hour_reset: latest.five_hour_reset, seven_day: latest.seven_day, seven_day_reset: latest.seven_day_reset } : latest ?? current;
+          this.error = this.data ? "" : "No Claude Code usage yet. It shows after the Claude status line runs.";
         }
         if (page !== "Docker") this.watch(`${page}:${page === "Claude Code" ? this.terminal ?? "" : ""}`, cx);
-      } catch {
-        if (page === "Docker") this.dockerError = true;
-        else this.data = null;
+      } catch (e) {
+        if (page === "Docker") this.error = e.message || "Docker unavailable";
+        else { this.data = null; this.error = `Can't read ${page} usage`; }
       }
-      finally { this.loading = false; if (this.page !== page) this.refresh(cx); cx.notify(); }
+      finally {
+        this.loading = false;
+        if (this.page !== page) this.refresh(cx);
+        else if (this.hop && this.error) this.go(this.hop, cx);
+        else this.hop = 0;
+        cx.notify();
+      }
     });
   }
 
@@ -180,14 +212,8 @@ export default class ClaudeUsage extends View {
     };
     const arrow = (direction, symbol) => div().id(`page-${direction}`).px(6).py(2).rounded(4)
       .text_color(pages.length > 1 ? t.foreground : t.dim)
-      .when(pages.length > 1, el => el.cursor_pointer().hover(s => s.bg(t.hover)).on_click((_e, cx) => {
-        const index = pages.indexOf(this.page);
-        this.page = pages[(index + direction + pages.length) % pages.length];
-        this.data = null;
-        localStorage.setItem("page", this.page);
-        this.refresh(cx);
-        cx.notify();
-      })).child(symbol);
+      .when(pages.length > 1, el => el.cursor_pointer().hover(s => s.bg(t.hover)).on_click((_e, cx) => this.go(direction, cx)))
+      .child(symbol);
     const rule = () => div().flex_1().h(1).bg(t.border);
     const section = label => h_flex().pt(8).pb(2).gap(8).items_center()
       .child(rule())
@@ -236,9 +262,10 @@ export default class ClaudeUsage extends View {
       .border_1().border_color(t.border).text_size(11)
       .child(h_flex().items_center().justify_between()
         .child(arrow(-1, "‹"))
-        .child(div().text_color(t.foreground).child(!docker && stale ? `${this.page} · stale` : this.page))
+        .child(div().text_color(t.foreground).child(!docker && data && stale ? `${this.page} · stale` : this.page))
         .child(arrow(1, "›")))
-      .when(this.page === "Claude Code", el => el.child(section("SESSION"))
+      .when(!docker && !data, el => el.child(div().p(8).text_color(t.muted).child(this.error || "Loading…")))
+      .when(this.page === "Claude Code" && Boolean(data), el => el.child(section("SESSION"))
         .child(h_flex().gap(6).py(2)
           .child(tile("MODEL"))
           .child(tile("EFFORT"))
@@ -250,10 +277,10 @@ export default class ClaudeUsage extends View {
         .child(h_flex().gap(6).py(2)
           .child(tile("BRANCH"))
           .child(tile("WORKTREE"))))
-      .when(!docker, el => el.child(section("USAGE")).child(bar("Context", data?.context))
+      .when(!docker && Boolean(data), el => el.child(section("USAGE")).child(bar("Context", data?.context))
         .child(bar("5 hours", data?.five_hour, data?.five_hour_reset))
         .child(bar("7 days", data?.seven_day, data?.seven_day_reset)))
-      .when(docker, el => el.child(this.dockerError ? div().p(8).text_color(t.muted).child("Docker unavailable") :
+      .when(docker, el => el.child(this.error ? div().p(8).text_color(t.muted).child(this.error) :
         this.containers ? v_flex().id("docker-list").flex_1().min_h(0).overflow_y_scrollbar()
           .when(!this.containers.length, el => el.child(div().p(8).text_color(t.muted).child("No containers")))
           .children([...groups].map(([project, containers]) => v_flex().flex_none().gap(5)
