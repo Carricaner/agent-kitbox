@@ -2,8 +2,20 @@
 
 ## Unreleased
 
-- Arrows skip the Codex and Docker pages when they have no data.
-- Pages with no data say why, for example "No Codex usage found" or Docker's own error.
+- Pick what to show with the new gear at the top right: each Claude Code tile, the folder and usage bars, Codex usage bars, and Docker containers.
+- Everything you pick is stacked in one list that scrolls. The page arrows are gone.
+- The first run shows all of Claude Code, like before.
+- Each source sits in its own box, with its logo next to its name.
+- Settings show the choices in two columns. A long name scrolls when you hover it.
+- Tiles and containers light up softly when you hover them.
+- While scrolling, the current box's name stays pinned at the top.
+- Click a box's name to fold it to one line, and again to open it. Folded boxes are remembered.
+- Docker containers look like shipping containers, three to a row, left to right.
+  - Each shows its base image's logo, its name, and its status at the bottom right.
+  - Logos: Redis, PostgreSQL, NGINX, Node, Python and more from Herdr, plus DuckDB, Grafana, Dagster and Fluent Bit. Containers built from your own Dockerfile get their base image's logo too, for example Python.
+  - Click one to open it: it takes a whole row, twice as tall, and the others move below it. It shows image, ports, created time, service and ID.
+  - Click again, or move the mouse away for about 5 seconds, to close it.
+- Sources with no data say why, for example "No Codex usage found" or Docker's own error.
 - Stops refreshing while the panel or window is hidden, and refreshes at once when shown again.
 
 ## 0.4.2 — 2026-11-29

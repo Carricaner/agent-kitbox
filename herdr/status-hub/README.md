@@ -1,17 +1,36 @@
 # Status Hub for Herdr
 
-A small Herdr panel with three pages. Use the arrows to switch pages. It remembers your choice, and skips pages with no data.
+A small Herdr panel that shows what you pick: Claude Code, Codex and Docker.
+
+- Click the gear at the top right, tick what you want, then Save. Your picks are remembered.
+- Each source gets its own box with its logo. The boxes stack in one list that scrolls.
+- While you scroll, the current box's name stays pinned at the top.
+- Click a box's name to fold it to one line. Click again to open it. Folded boxes are remembered.
+- The first time, it shows all of Claude Code.
+
+You can pick:
 
 - **Claude Code**
   - Session: model, effort, output style, fast mode.
   - Workspace: current folder, repository, branch, worktree.
   - Usage: context, five-hour and seven-day limits, with reset countdowns.
+  - Each tile, the folder and the usage bars can be picked one by one.
 - **Codex**: the same usage bars and countdowns, in blue.
-- **Docker**: container cards and their status, grouped by Compose project.
+- **Docker**: containers, grouped by Compose project.
+  - Each is drawn as a shipping container, three to a row.
+  - It shows the base image's logo when known: Redis, PostgreSQL, NGINX, Node, Python, DuckDB, Grafana, Dagster, Fluent Bit and more. This works for your own Dockerfile builds too.
+  - Click one to open it. It takes a whole row, twice as tall, and shows its image, ports, created time, service and ID.
+  - Click again to close it. It also closes by itself about 5 seconds after the mouse leaves.
 
-**Claude Code page**
+**Status Hub**
 
-<img src="assets/claude-code-page.png" alt="Status Hub on the Claude Code page: session tiles, workspace details and usage bars" width="360">
+<img src="assets/status-hub.png" alt="Status Hub with a Claude Code box (session tiles, workspace, usage bars) above a Docker box of shipping-container cards" width="360">
+
+<br>
+
+**Picking, folding and opening a container**
+
+<img src="assets/status-hub-demo.gif" alt="Status Hub folding the Claude Code box, opening and closing a Docker container, then hiding two tiles from the gear menu" width="360">
 
 <br>
 
@@ -26,8 +45,8 @@ A small Herdr panel with three pages. Use the arrows to switch pages. It remembe
 ## Requirements
 
 - Herdr Desktop, Bash, `jq` and Python 3.
-- Claude page: Claude Code with a shell status line.
-- Docker page: the Docker CLI and a local Docker daemon.
+- Claude Code: Claude Code with a shell status line.
+- Docker: the Docker CLI and a local Docker daemon.
 
 ## Install
 
@@ -57,7 +76,7 @@ A small Herdr panel with three pages. Use the arrows to switch pages. It remembe
 
 1. Back up any changes you made to the installed mod.
 2. Pull the repository.
-3. Copy `main.js`, `mod.json`, `capture.sh`, `codex-usage.py` and `VERSION` into the installed mod folder.
+3. Copy every file and folder in `herdr/status-hub/mods/status-hub` into the installed mod folder.
 4. Run `herdr-app check` again.
 
 ## Check the version
@@ -81,10 +100,10 @@ cat "${HERDR_APP_HOME:-$HOME/.config/herdr-app}/mods/status-hub/VERSION"
 - It never saves passwords, keys or conversation text.
 - It runs `git branch --show-current` in the current folder to find the branch. A detached HEAD shows `—`.
 - In a Herdr terminal, it also saves one copy per terminal in `data/claude-sessions/`.
-- The page follows the Claude pane you focus:
+- Claude Code follows the Claude pane you focus:
   - Session, workspace and context come from that pane.
   - Five-hour and seven-day limits come from the newest update of any session.
-  - Before you focus a Claude pane, or before it updates, the page shows the latest session.
+  - Before you focus a Claude pane, or before it updates, it shows the latest session.
 - Old per-terminal files are not deleted. They are small.
 - The wrapper and Herdr must use the same `HERDR_APP_HOME`.
 
@@ -98,8 +117,9 @@ cat "${HERDR_APP_HOME:-$HOME/.config/herdr-app}/mods/status-hub/VERSION"
 
 **Docker**
 
-- Runs `docker ps -a` every five seconds while the Docker page is selected and the panel is showing.
-- Reads only container names, status and Compose project labels.
+- Runs `docker ps -a` every five seconds while Containers is picked and the panel is showing.
+- Reads only container names, state, status, image, ports, ID, created time and Compose project and service labels.
+- When the image name doesn't tell which software it is (a local build, or just an image ID), it runs `docker inspect` once per container to read its environment variable **names**, never their values. A base image's version variable, like `PYTHON_VERSION`, picks the logo.
 - Never starts, stops or changes containers.
 - Containers without a Compose label go under Standalone.
 - A green dot means running and not reported unhealthy. It does not mean a health check passed.
