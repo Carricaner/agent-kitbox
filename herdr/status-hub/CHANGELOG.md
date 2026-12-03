@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.5.0 — 2026-12-03
 
 - Pick what to show with the new gear at the top right: each Claude Code tile, the folder and usage bars, Codex usage bars, and Docker containers.
 - Everything you pick is stacked in one list that scrolls. The page arrows are gone.
