@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.1 — 2026-12-08
+
+- Fix: the main session found its own pane by guessing (the one marked `working`). With several agents running, a pane could open in the wrong tab. New `scripts/own-pane.py` finds it from the process ancestry. Tested from the main session and from a new pane: each found itself.
+
 ## 0.3.0 — 2026-12-08
 
 - agy panes get an allow list too: new `templates/agy-settings.json` (`cd`, `ls`, `pwd`, `mkdir`, read-only git), passed with `--settings`. Tested: without it, agy is blocked on `mkdir`; with it, `mkdir` and `ls` run.

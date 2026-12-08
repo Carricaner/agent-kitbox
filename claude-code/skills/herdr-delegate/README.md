@@ -45,5 +45,6 @@ To add another agent, add an entry under `agents` with a `command` array.
 ## Notes
 
 - The clean-room tester only holds with `"deny_rules": true`. The skill tells you when it does not.
-- `templates/` holds the permission file templates for Claude and agy agents. The skill copies them and fills in the paths.
+- `templates/` holds the permission file templates for Claude and agy agents.
+- `scripts/own-pane.py` finds the pane the main session runs in. The skill copies them and fills in the paths.
 - Version: [VERSION](VERSION). Release notes: [CHANGELOG.md](CHANGELOG.md).

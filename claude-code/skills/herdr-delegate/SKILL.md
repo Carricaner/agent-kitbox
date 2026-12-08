@@ -52,7 +52,7 @@ The clean room only holds with agents that honor deny rules (`"deny_rules": true
 
 ## Open a pane
 
-1. Run `herdr-app ls` to get pane ids. Never rely on focus or env vars like `$HC_TERMINAL_ID`.
+1. Find your own pane: `python3 -I <this skill>/scripts/own-pane.py` prints `<terminal> <pane>`. It matches each terminal's process against your own process ancestry, so it stays right when several agents run at once. Never guess from status or focus, and never rely on env vars like `$HC_TERMINAL_ID`. If the script fails, tell the user and ask which pane to use.
 2. Builder: `herdr-app do pane.split --direction right --pane <id> --argv '<json array>'`
 3. Tester: `herdr-app do pane.split --direction down --pane <builder pane id> --argv '<json array>'`
 4. `pane.split` has no folder argument and no task argument. Wrap the command in a login shell and `cd` first:
