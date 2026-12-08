@@ -6,7 +6,7 @@
   "agents": {
     "claude": {
       "deny_rules": true,
-      "command": ["claude", "--model", "{model}", "--permission-mode", "acceptEdits", "--settings", "{settings}", "--add-dir", "{scratchpad}", "Read the file {prompt} and follow it exactly."],
+      "command": ["claude", "--model", "{model}", "--permission-mode", "acceptEdits", "--settings", "{settings}", "--add-dir", "{scratchpad}", "--", "Read the file {prompt} and follow it exactly."],
       "cheap_models": ["sonnet", "haiku"]
     },
     "codex": {
