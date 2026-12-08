@@ -1,0 +1,23 @@
+{
+  "roles": {
+    "builder": { "agent": "claude", "model": "sonnet" },
+    "tester":  { "agent": "claude", "model": "sonnet" }
+  },
+  "agents": {
+    "claude": {
+      "deny_rules": true,
+      "command": ["claude", "--model", "{model}", "--permission-mode", "acceptEdits", "--settings", "{settings}", "--add-dir", "{scratchpad}", "Read the file {prompt} and follow it exactly."],
+      "cheap_models": ["sonnet", "haiku"]
+    },
+    "codex": {
+      "deny_rules": false,
+      "command": ["codex", "-m", "{model}", "--sandbox", "workspace-write", "--ask-for-approval", "on-request", "Read the file {prompt} and follow it exactly."],
+      "cheap_models": ["gpt-reserve", "gpt-6-luna"]
+    },
+    "agy": {
+      "deny_rules": false,
+      "command": ["agy", "--model", "{model}", "--mode", "accept-edits", "--add-dir", "{scratchpad}", "-i", "Read the file {prompt} and follow it exactly."],
+      "cheap_models": ["gemini-4-hydrogen-low", "gemini-4-hydrogen-medium"]
+    }
+  }
+}
