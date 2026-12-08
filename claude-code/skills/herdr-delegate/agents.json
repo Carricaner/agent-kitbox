@@ -16,7 +16,7 @@
     },
     "agy": {
       "deny_rules": false,
-      "command": ["agy", "--model", "{model}", "--mode", "accept-edits", "--add-dir", "{scratchpad}", "-i", "Read the file {prompt} and follow it exactly."],
+      "command": ["agy", "--model", "{model}", "--mode", "accept-edits", "--settings", "{settings}", "--add-dir", "{scratchpad}", "-i", "Read the file {prompt} and follow it exactly."],
       "cheap_models": ["gemini-4-hydrogen-low", "gemini-4-hydrogen-medium"]
     }
   }

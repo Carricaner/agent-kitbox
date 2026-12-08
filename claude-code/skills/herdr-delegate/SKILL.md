@@ -21,7 +21,7 @@ Skip delegation for a change of one or two lines. Delegating costs more than doi
 2. Write the real instructions into a `prompt.md` in the scratchpad directory, one per pane (`builder-prompt.md`, `tester-prompt.md`).
 3. Open the builder pane to the right of the main pane.
 4. Optional, clean-room mode: open the tester pane BELOW the builder pane, in its own git worktree under the scratchpad (see "Folder trust"). The tester writes tests from the spec and does not see the builder's code.
-5. Wait for each agent to report done. Read the results and review them.
+5. Wait for each agent to report done (see "Wait for done"). Read the results and review them.
 6. Close every pane this run opened (see "Close panes"). Do not leave finished panes open.
 7. Report to the user.
 
@@ -40,7 +40,7 @@ Read `agents.json` (next to this file). For each role:
 
 - `roles.<role>.agent` picks an entry in `agents`.
 - `roles.<role>.model` fills `{model}`.
-- Fill `{settings}` (permission file path, Claude only), `{scratchpad}` and `{prompt}` too.
+- Fill `{settings}` (permission file path, Claude and agy), `{scratchpad}` and `{prompt}` too.
 
 ### Clean-room needs deny rules
 
@@ -61,20 +61,29 @@ The clean room only holds with agents that honor deny rules (`"deny_rules": true
    ["bash","-lc","cd <worktree> && exec <agent command>"]
    ```
 
-5. Put only this one sentence on the command line: `Read the file <prompt.md> and follow it exactly.` All real instructions go in `prompt.md`. This avoids quoting problems.
+5. Put only this one sentence on the command line: `Read the file <prompt.md> and follow it exactly.` All real instructions go in `prompt.md`. This avoids quoting problems. End every `prompt.md` with: `When done, print exactly: DONE <result path>`.
 6. The reply prints `{pane, terminal}`. Success only means the terminal exists. Run `herdr-app ls` again to confirm the agent started.
 7. If the pane still stops at the trust question, tell the user and let them answer (see "Folder trust").
+
+## Wait for done
+
+Done means two things: the pane printed its `DONE` line, and `herdr-app ls` shows the pane `idle`.
+
+- Watch with a background loop that reads the pane (`hc read <terminal>`) until it prints `DONE`, or the pane is gone.
+- `blocked` is not done. It means the agent waits on a permission prompt. Tell the user which pane waits and what it asks, then keep watching. Do not stop the watch at the first `blocked`.
+- `idle` without `DONE` is not done either. Read the screen and decide: tell the user, or report the failure.
 
 ## Permission prompts
 
 The user always answers permission prompts. Never answer them from a script (for example, sending keys to the terminal). Auto-mode classifiers block that as bypassing approval.
 
-## Permission files (Claude agents only)
+## Permission files (Claude and agy)
 
-Before opening a pane, copy the template from `templates/` into the scratchpad, one file per pane.
+Before opening a pane, copy the template for its agent from `templates/` into the scratchpad, one file per pane.
 
-- `templates/builder-settings.json`
-- `templates/tester-settings.json`
+- Claude: `templates/builder-settings.json`, `templates/tester-settings.json`
+- agy: `templates/agy-settings.json`. agy writes rules as `command(<command words>)` under `permissions.allow`. agy also reads `deny` lists, but whether they hide a folder from reading is not verified, so treat it as unable to keep a clean room (`"deny_rules": false`). Add the project's build and test commands the same way, for example `command(npm test)`.
+- Codex takes no permission file. Its sandbox is set on the command line.
 
 Replace the UPPERCASE placeholders (`WORKTREE`, `SCRATCHPAD`, `TEST_DIR`, `SOURCE_DIR`, `BUILDER_WORKTREE`) with real paths. Absolute paths in rules start with `//`.
 

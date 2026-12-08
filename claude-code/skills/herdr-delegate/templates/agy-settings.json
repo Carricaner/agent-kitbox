@@ -1,0 +1,15 @@
+{
+  "permissions": {
+    "allow": [
+      "command(git status)",
+      "command(git diff)",
+      "command(git log)",
+      "command(git show)",
+      "command(which)",
+      "command(cd)",
+      "command(ls)",
+      "command(pwd)",
+      "command(mkdir)"
+    ]
+  }
+}
