@@ -20,9 +20,19 @@ Skip delegation for a change of one or two lines. Delegating costs more than doi
 1. Decide the design and the exact scope first.
 2. Write the real instructions into a `prompt.md` in the scratchpad directory, one per pane (`builder-prompt.md`, `tester-prompt.md`).
 3. Open the builder pane to the right of the main pane.
-4. Optional, clean-room mode: open the tester pane BELOW the builder pane, in its own git worktree. The tester writes tests from the spec and does not see the builder's code.
+4. Optional, clean-room mode: open the tester pane BELOW the builder pane, in its own git worktree under the scratchpad (see "Folder trust"). The tester writes tests from the spec and does not see the builder's code.
 5. Wait for each agent to report done. Read the results and review them.
-6. Report to the user.
+6. Close every pane this run opened (see "Close panes"). Do not leave finished panes open.
+7. Report to the user.
+
+## Folder trust
+
+Claude Code asks "Do you trust the files in this folder?" for a new folder. A folder inside an already trusted folder does not ask.
+
+- Run each pane in a trusted folder: the user's project, or a folder under the scratchpad.
+- Put new worktrees (for example the tester's) under the scratchpad, not in a new folder elsewhere.
+- The scratchpad sits under one root, for example `/private/tmp/claude-501`. If a pane still stops at the trust question, tell the user the one-time fix: run `claude` once in that root and answer yes. Every later scratchpad then inherits the trust.
+- Never answer the trust question yourself, and never edit `~/.claude.json` to mark a folder trusted.
 
 ## Pick the agent
 
@@ -53,7 +63,7 @@ The clean room only holds with agents that honor deny rules (`"deny_rules": true
 
 5. Put only this one sentence on the command line: `Read the file <prompt.md> and follow it exactly.` All real instructions go in `prompt.md`. This avoids quoting problems.
 6. The reply prints `{pane, terminal}`. Success only means the terminal exists. Run `herdr-app ls` again to confirm the agent started.
-7. A new folder may stop at "Do you trust the files in this folder?". If so, tell the user and let them answer.
+7. If the pane still stops at the trust question, tell the user and let them answer (see "Folder trust").
 
 ## Permission prompts
 
@@ -66,22 +76,23 @@ Before opening a pane, copy the template from `templates/` into the scratchpad, 
 - `templates/builder-settings.json`
 - `templates/tester-settings.json`
 
-Replace the UPPERCASE placeholders (`WORKTREE`, `TEST_DIR`, `SOURCE_DIR`, `BUILDER_WORKTREE`) with real paths. Absolute paths in rules start with `//`.
+Replace the UPPERCASE placeholders (`WORKTREE`, `SCRATCHPAD`, `TEST_DIR`, `SOURCE_DIR`, `BUILDER_WORKTREE`) with real paths. Absolute paths in rules start with `//`.
 
 - Builder deny: `Read(//<own worktree>/<test dir>/**)`, `Edit(//<own worktree>/<test dir>/**)`.
 - Tester deny: `Edit(//<own worktree>/<source dir>/**)`, `Read(//<builder worktree>/**)`.
-- Allow (both): the read-only git commands already in the template, plus the project's own build and test commands. Add those per project, for example `Bash(./gradlew *)`, `Bash(npm test *)`, `Bash(pytest *)`.
+- Allow (both, already in the template): read-only git commands; `cd`, `ls`, `pwd`, `mkdir`; creating and editing files in the own worktree and the scratchpad. Deny rules win over allow, so the clean room still holds.
+- Add per project: the project's own build and test commands, for example `Bash(./gradlew *)`, `Bash(npm test *)`, `Bash(pytest *)`. Add `WebSearch` and `WebFetch` when the task needs the web.
 
 Rules:
 
 - `acceptEdits` auto-accepts edits inside the worktree. The deny rules are the only boundary. Never drop them.
-- Do NOT add `cat`, `grep`, `find`, `head` or `tail` to Bash allow. Deny rules do not block file reads done through Bash, which would break the clean room.
+- Do NOT add `cat`, `grep`, `find`, `head` or `tail` to Bash allow. Deny rules do not block file reads done through Bash, which would break the clean room. `ls` is allowed because it shows file names only, not contents.
 - Tell agents to read files with the built-in Read, Grep and Glob tools.
 - Tell agents to run build and test commands plainly. Wrapped or compound commands (`export X=$(...) && ./gradlew ...`) do not match the allow list and will prompt.
 
 ## Close panes
 
-Run `herdr-app do pane.close --pane <id>`.
+Run `herdr-app do pane.close --pane <id>`. This step is required: when an agent is done and you have read its result, close its pane before you report to the user.
 
 - Only close panes this run opened.
 - Only close after the agent reported done and you read its result.

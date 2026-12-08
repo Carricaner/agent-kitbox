@@ -27,7 +27,8 @@ The main Claude designs and reviews. Cheaper agents build and test in visible He
    ```
 
 3. Edit `~/.claude/skills/herdr-delegate/agents.json` to choose agents and models.
-4. Restart Claude Code. Ask it to implement something "with herdr-delegate". It also picks the skill up when you ask to delegate implementation.
+4. One-time: so agent panes do not stop at "Do you trust the files in this folder?", trust the scratchpad root once. Run `claude` in it (on macOS usually `/private/tmp/claude-$(id -u)`) and answer yes. Folders inside a trusted folder inherit the trust.
+5. Restart Claude Code. Ask it to implement something "with herdr-delegate". It also picks the skill up when you ask to delegate implementation.
 
 ## Configure
 

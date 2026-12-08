@@ -6,7 +6,13 @@
       "Bash(git log *)",
       "Bash(git show *)",
       "Bash(git worktree *)",
-      "Bash(which *)"
+      "Bash(which *)",
+      "Bash(cd *)",
+      "Bash(ls *)",
+      "Bash(pwd)",
+      "Bash(mkdir *)",
+      "Edit(//WORKTREE/**)",
+      "Edit(//SCRATCHPAD/**)"
     ],
     "deny": [
       "Edit(//WORKTREE/SOURCE_DIR/**)",
