@@ -9,7 +9,7 @@ You design and review. Cheaper agents implement, each in its own visible Herdr p
 
 ## If you are the builder or tester
 
-This whole skill does not apply to you. Do not open panes. Do not delegate further. Follow your `prompt.md` and nothing else.
+This whole skill does not apply to you. Follow `AGENTS.md` (next to this file) and your `prompt.md`. Never use Herdr: do not open tabs or panes. Do not delegate further.
 
 ## When to skip
 
@@ -18,7 +18,7 @@ Skip delegation for a change of one or two lines. Delegating costs more than doi
 ## Workflow
 
 1. Decide the design and the exact scope first.
-2. Write the real instructions into a `prompt.md` in the scratchpad directory, one per pane (`builder-prompt.md`, `tester-prompt.md`).
+2. Write the real instructions into a `prompt.md` in the scratchpad directory, one per pane (`builder-prompt.md`, `tester-prompt.md`). The first line of every `prompt.md` is: `First read <this skill>/AGENTS.md and follow it.` That file holds the rules every agent shares, whatever the agent.
 3. Open the builder pane to the right of the main pane.
 4. Optional, clean-room mode: open the tester pane BELOW the builder pane, in its own git worktree under the scratchpad (see "Folder trust"). The tester writes tests from the spec and does not see the builder's code.
 5. Wait for each agent to report done (see "Wait for done"). Read the results and review them.
@@ -61,7 +61,7 @@ The clean room only holds with agents that honor deny rules (`"deny_rules": true
    ["bash","-lc","cd <worktree> && exec <agent command>"]
    ```
 
-5. Put only this one sentence on the command line: `Read the file <prompt.md> and follow it exactly.` All real instructions go in `prompt.md`. This avoids quoting problems. End every `prompt.md` with: `When done, print exactly: DONE <result path>`.
+5. Put only this one sentence on the command line: `Read the file <prompt.md> and follow it exactly.` All real instructions go in `prompt.md`. This avoids quoting problems. Name the result path in `prompt.md`: `AGENTS.md` makes the agent end with `DONE <result path>`.
 6. The reply prints `{pane, terminal}`. Success only means the terminal exists. Run `herdr-app ls` again to confirm the agent started.
 7. If the pane still stops at the trust question, tell the user and let them answer (see "Folder trust").
 

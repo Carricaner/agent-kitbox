@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.0 — 2026-12-08
+
+- New `AGENTS.md`: one rule set for every delegated agent, whatever the agent (Claude, Codex, Antigravity). Every `prompt.md` starts by pointing to it. It covers scope, file and command use, honesty, and the final report with its `DONE` line.
+- Delegated agents must never use Herdr themselves: no `herdr-app` or `hc`, no new tabs or panes. Only the main session manages panes.
+
 ## 0.3.1 — 2026-12-08
 
 - Fix: the main session found its own pane by guessing (the one marked `working`). With several agents running, a pane could open in the wrong tab. New `scripts/own-pane.py` finds it from the process ancestry. Tested from the main session and from a new pane: each found itself.
